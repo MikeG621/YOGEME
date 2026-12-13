@@ -3,9 +3,11 @@
  * Copyright (C) 2007-2026 Michael Gaisser (mjgaisser@gmail.com)
  * Licensed under the MPL v2.0 or later
  * 
- * VERSION: 1.19
+ * VERSION: 1.19.1
  *
  * CHANGELOG
+ * v1.19.1, 261213
+ * [UPD] commented out unused fields in CraftIconImage
  * v1.19, 261108
  * [NEW] created
  */
@@ -529,8 +531,8 @@ namespace Idmr.Yogeme
 			public Bitmap Icon;              // The cropped source icon
 			public string Name;
 
-			public int Width;
-			public int Height;
+			//public int Width;
+			//public int Height;
 			public bool Hidden = false;      // For XWA, specifies if the shiplist species entry may be hidden.
 		}
 	}

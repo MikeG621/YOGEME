@@ -20,8 +20,8 @@ using System.Reflection;
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]		
 
-[assembly: AssemblyVersion("1.18.2.*")]
-[assembly: AssemblyInformationalVersion("1.18 final")]
+[assembly: AssemblyVersion("1.19.1.*")]
+[assembly: AssemblyInformationalVersion("1.19.1 final")]
 
 [assembly: AssemblyDelaySign(false)]
 [assembly: AssemblyKeyFile("")]

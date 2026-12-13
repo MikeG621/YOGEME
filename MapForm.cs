@@ -3,9 +3,16 @@
  * Copyright (C) 2007-2026 Michael Gaisser (mjgaisser@gmail.com)
  * Licensed under the MPL v2.0 or later
  * 
- * VERSION: 1.18
+ * VERSION: 1.19.1
  *
  * CHANGELOG
+ * v1.19.1, 261213
+ * [FIX] more invisible selection issues
+ * [FIX #145] added WP[19] to track source of WP[18], dragging 18 now adjusts 19 instead
+ * [FIX] Selected Aim and Exit points now labeled correctly in list
+ * [FIX] Show All Orders wasn't showing other WP1s when Aim points were present
+ * [FIX] Traces for Order 2+ now start from previous order instead of Start/Exit
+ * [FIX] Selecting a craft via the list now grabs the Exit WP if appropriate
  * v1.18, 260711
  * [NEW #137] FormScaler implemented
  * v1.17, 250215
@@ -781,6 +788,7 @@ namespace Idmr.Yogeme
 		}
 		void processHyperPoints()
 		{
+			byte hypOrd = (byte)Platform.Xwa.FlightGroup.Order.CommandList.HyperToRegion;
 			int numCraft = _mapData.Length;
 			for (int i = 0; i < numCraft; i++)
 			{
@@ -798,7 +806,7 @@ namespace Idmr.Yogeme
 					{
 						int reg = o / 4;
 						int ord = o % 4;
-						if (fg.Orders[reg, ord].Command == 50 && fg.Orders[reg, ord].Variable1 == r)
+						if (fg.Orders[reg, ord].Command == hypOrd && fg.Orders[reg, ord].Variable1 == r)
 						{
 							for (int b = 0; b < numCraft; b++)
 							{
@@ -806,7 +814,7 @@ namespace Idmr.Yogeme
 								if (buoy.CraftType == 85 && buoy.Waypoints[0][4] == r && (buoy.Designation1 == reg + 12 || buoy.Designation2 == reg + 12 || buoy.Designation1 == 0x14 || buoy.Designation2 == 0x14))   // From are #12-15, 0x14 is "From any"
 								{
 									exitBuoySP = buoy.Waypoints[0];
-									System.Diagnostics.Debug.WriteLine(fg.ToString() + " enters Region " + (r + 1) + " from " + (reg + 1) + " via " + buoy.ToString());
+									//System.Diagnostics.Debug.WriteLine($"{fg} enters Region {r + 1} from {reg + 1} via {buoy}");
 									break;
 								}
 							}
@@ -819,10 +827,10 @@ namespace Idmr.Yogeme
 					{
 						for (int o = 0; o < 3; o++)
 						{
-							if (fg.Orders[r, o].Command == 50)
+							if (fg.Orders[r, o].Command == hypOrd)
 							{
 								o1w1 = _mapData[i].WPs[(r * 4 + 1) + (o + 1)][0];
-								System.Diagnostics.Debug.WriteLine("return o1w1 used: " + fg.ToString());
+								System.Diagnostics.Debug.WriteLine($"return o1w1 used: {fg}");
 							}
 						}
 					}
@@ -835,13 +843,14 @@ namespace Idmr.Yogeme
 						{
 							int reg = o / 4;
 							int ord = o % 4;
-							if (fg.Orders[reg, ord].Command == 50 && fg.Orders[reg, ord].Variable1 == r)
+							if (fg.Orders[reg, ord].Command == hypOrd && fg.Orders[reg, ord].Variable1 == r)
 							{
 								var exitPoint = getOffsetWaypoint(exitBuoySP, o1w1, -100);    // .625 km
 								for (int c = 0; c < 3; c++) _mapData[i].WPs[17][r][c] = exitPoint[c];
 								_mapData[i].WPs[17][r].Enabled = true;
 								for (int c = 0; c < 3; c++) _mapData[i].WPs[18][r][c] = o1w1[c];
 								_mapData[i].WPs[18][r].Enabled = true;
+								_mapData[i].WPs[19][r] = o1w1;
 							}
 						}
 					}
@@ -853,7 +862,7 @@ namespace Idmr.Yogeme
 						{
 							int reg = o / 4;
 							int ord = o % 4;
-							if (fg.Orders[reg, ord].Command == (byte)Platform.Xwa.FlightGroup.Order.CommandList.HyperToRegion && fg.Orders[reg, ord].Variable1 == r)
+							if (fg.Orders[reg, ord].Command == hypOrd && fg.Orders[reg, ord].Variable1 == r)
 							{
 								hyperOrder = fg.Orders[reg, ord];
 								for (int w = 1; w < 8; w++)
@@ -877,7 +886,7 @@ namespace Idmr.Yogeme
 							if (buoy.CraftType == 85 && buoy.Waypoints[0][4] == hyperEntry.Region && (buoy.Designation1 == r + 16 || buoy.Designation2 == r + 16))  // To are #16-19
 							{
 								enterBuoy = buoy.Waypoints[0];
-								System.Diagnostics.Debug.WriteLine(fg.ToString() + " leaves Region " + (hyperEntry.Region + 1) + " to " + (r + 1) + " via " + buoy.ToString());
+								//System.Diagnostics.Debug.WriteLine($"{fg} leaves Region {hyperEntry.Region + 1} to {r + 1} via {buoy}");
 								break;
 							}
 						}
@@ -888,6 +897,7 @@ namespace Idmr.Yogeme
 						_mapData[i].WPs[17][r].Enabled = true;
 						for (int c = 0; c < 3; c++) _mapData[i].WPs[18][r][c] = (short)(o1w1[c] + offset[c]);
 						_mapData[i].WPs[18][r].Enabled = true;
+						_mapData[i].WPs[19][r] = o1w1;
 					}
 				}
 			}
@@ -1383,29 +1393,31 @@ namespace Idmr.Yogeme
 		void moveObject(SelectionData dat, int offsetX, int offsetY)
 		{
 			bool isDragging = _dragMoveActive || _dragAllActive;
+			var wp = dat.WPRef;
+			if (dat.WpOrder == 18) wp = dat.MapDataRef.WPs[19][dat.Region];	// if dragging the Aim point, adjust the source
 			// If part of a larger move operation, it must be flagged as ready after the first frame of movement has been processed.
 			// This initializes the starting point so that snapping can work properly.
 			if (isDragging && !_dragMoveSnapReady)
 			{
-				dat.WpDragStartX = dat.WPRef.RawX;
-				dat.WpDragStartY = dat.WPRef.RawY;
-				dat.WpDragStartZ = dat.WPRef.RawZ;
+				dat.WpDragStartX = wp.RawX;
+				dat.WpDragStartY = wp.RawY;
+				dat.WpDragStartZ = wp.RawZ;
 			}
 			else if (!isDragging) _dragMoveSnapReady = false;
 			int currentX = 0, currentY = 0;
 			switch (_displayMode)
 			{
 				case Orientation.XY:
-					currentX = (isDragging ? dat.WpDragStartX : dat.WPRef.RawX);
-					currentY = (isDragging ? dat.WpDragStartY : dat.WPRef.RawY);
+					currentX = (isDragging ? dat.WpDragStartX : wp.RawX);
+					currentY = (isDragging ? dat.WpDragStartY : wp.RawY);
 					break;
 				case Orientation.XZ:
-					currentX = (isDragging ? dat.WpDragStartX : dat.WPRef.RawX);
-					currentY = (isDragging ? dat.WpDragStartZ : dat.WPRef.RawZ);
+					currentX = (isDragging ? dat.WpDragStartX : wp.RawX);
+					currentY = (isDragging ? dat.WpDragStartZ : wp.RawZ);
 					break;
 				case Orientation.YZ:
-					currentX = (isDragging ? dat.WpDragStartY : dat.WPRef.RawY);
-					currentY = (isDragging ? dat.WpDragStartZ : dat.WPRef.RawZ);
+					currentX = (isDragging ? dat.WpDragStartY : wp.RawY);
+					currentY = (isDragging ? dat.WpDragStartZ : wp.RawZ);
 					break;
 			}
 
@@ -1433,20 +1445,18 @@ namespace Idmr.Yogeme
 			switch (_displayMode)
 			{
 				case Orientation.XY:
-					dat.WPRef.RawX = (short)newX;
-					dat.WPRef.RawY = (short)newY;
+					wp.RawX = (short)newX;
+					wp.RawY = (short)newY;
 					break;
 				case Orientation.XZ:
-					dat.WPRef.RawX = (short)newX;
-					dat.WPRef.RawZ = (short)newY;
+					wp.RawX = (short)newX;
+					wp.RawZ = (short)newY;
 					break;
 				case Orientation.YZ:
-					dat.WPRef.RawY = (short)newX;
-					dat.WPRef.RawZ = (short)newY;
+					wp.RawY = (short)newX;
+					wp.RawZ = (short)newY;
 					break;
 			}
-			// also apply the offset to the initial order WP
-			if (dat.WpOrder == 18) moveObject(new SelectionData(0, dat.MapDataRef, dat.WpIndex * 4 + 1, 0, dat.Region), offsetX, offsetY);
 
 			if (_platform == Settings.Platform.XWA && ((Platform.Xwa.FlightGroup)dat.MapDataRef.FlightGroup).CraftType == 85) processHyperPoints();
 		}
@@ -1549,7 +1559,6 @@ namespace Idmr.Yogeme
 			scheduleMapPaint();
 		}
 
-		/// <summary>Returns true if the specified object parameters are in the current selection list, and active.</summary>
 		/// <summary>Populates a list of objects (craft or their waypoints) that can be selected inside a rectangle of two opposing points.</summary>
 		/// <remarks>Points are the physical pixel coordinates on the map. The points will be interpreted as either a click (similar or identical points) or a bounding-box.</remarks>
 		void enumSelectionObjects(ref Point p1, ref Point p2, List<SelectionData> output)
@@ -1596,17 +1605,13 @@ namespace Idmr.Yogeme
 			}
 			for (int i = 0; i < _mapData.Length; i++)
 			{
-				if (_mapData[i].View == Visibility.Hide || !passFilter(_mapData[i])) continue;
+				if (_mapData[i].View == Visibility.Hide || !passFilter(_mapData[i]) || isVisibleInRegion(i, 0) == WaypointVisibility.Absent) continue;
 
 				for (int wp = 0; wp < _mapData[i].WPs[0].Length; wp++)
 				{
-					if (!chkWP[wp].Checked || (!_mapData[i].WPs[0][wp].Enabled && _platform != Settings.Platform.XWA && wp != 0)) continue;
+					if (!chkWP[wp].Checked || (!_mapData[i].WPs[0][wp].Enabled && _platform != Settings.Platform.XWA && wp != 0) ||
+						_platform == Settings.Platform.XWA && ((Platform.Xwa.FlightGroup.XwaWaypoint)_mapData[i].WPs[0][wp]).Region != reg) continue;
 
-					if (_platform == Settings.Platform.XWA)
-					{
-						Platform.Xwa.FlightGroup.XwaWaypoint cwp = (Platform.Xwa.FlightGroup.XwaWaypoint)_mapData[i].WPs[0][wp];
-						if (cwp.Region != reg) continue;
-					}
 					if (waypointInside(_mapData[i].WPs[0][wp], ref m1, ref m2)) output.Add(new SelectionData(i, _mapData[i], 0, wp, (byte)reg));
 				}
 				if (ord > 0)
@@ -1614,21 +1619,20 @@ namespace Idmr.Yogeme
 					for (int wp = 0; wp < _mapData[i].WPs[ord].Length; wp++)
 					{
 						if (!chkWP[4 + wp].Checked || !_mapData[i].WPs[ord][wp].Enabled) continue;
-						if (wp == 0 && _mapData[i].WPs[18][reg].Enabled && _mapData[i].WPs[0][0][4] != reg) continue;
+						if (ord % 4 == 1 && wp == 0 && _mapData[i].WPs[18][reg].Enabled && _mapData[i].WPs[0][0][4] != reg) continue;
 
 						if (waypointInside(_mapData[i].WPs[ord][wp], ref m1, ref m2)) output.Add(new SelectionData(i, _mapData[i], ord, wp, (byte)reg));
 					}
 
 					var hyp = _mapData[i].WPs[17][reg];
 					if (hyp.Enabled && waypointInside(hyp, ref m1, ref m2)) output.Add(new SelectionData(i, _mapData[i], 17, reg));
-					//TODO: need to add the order check here ^ since it's grabbing hidden WPs
 					// I think what would be better is to completely overhaul this; centralize the visibility, use that for selection and display
 					var exit = _mapData[i].WPs[18][reg];
 					if (exit.Enabled && waypointInside(exit, ref m1, ref m2))
 					{
 						if (_mapData[i].WPs[0][0][4] != reg && numOrder.Value == 1) output.Add(new SelectionData(i, _mapData[i], 18, reg, (byte)reg));
-						else
-						{
+						/*else
+						{ // BUG: this was grabbing the Aim points as WP2 when hidden
 							var fg = (Platform.Xwa.FlightGroup)_mapData[i].FlightGroup;
 							for (int o = 0; o < 4; o++)
 								if (fg.Orders[reg, o].Command == 50 && (o + 1) == numOrder.Value)
@@ -1636,7 +1640,7 @@ namespace Idmr.Yogeme
 									output.Add(new SelectionData(i, _mapData[i], 18, reg, (byte)reg));
 									break;
 								}
-						}
+						}*/
 					}
 				}
 			}
@@ -1972,7 +1976,7 @@ namespace Idmr.Yogeme
 				{
 					_selectionList.Add(new SelectionData(datIndex, _mapData[datIndex], order, wp, (byte)(numRegion.Value - 1)));
 					int chkIndex = (order > 0 ? 4 + wp : wp);
-					lstSelection.Items.Add(_mapData[datIndex].FullName + "  " + chkWP[chkIndex].Text);
+					lstSelection.Items.Add(_mapData[datIndex].FullName + "  " + (order == 17 ? "Exit" : (order == 18 ? "Aim" : chkWP[chkIndex].Text)));
 					lstSelection.SetSelected(lstSelection.Items.Count - 1, true);
 					if (order == 0 && wp == 0) lstCraft.SetSelected(datIndex, true);
 				}
@@ -2093,17 +2097,14 @@ namespace Idmr.Yogeme
 				{
 					
 					int currOrd = (int)(region * 4 + numOrder.Value);	// there's a -1 and +1 mixed in there
-					bool offset = false;
-					bool pointing = false;
-                    for (int k = 0; k < 8; k++)
+                    for (int oInd = 0; oInd < 4; oInd++)
 					{
-						for (int oInd = 0; oInd < 4; oInd++)
+						int ord = region * 4 + oInd + 1;
+						if (ord != currOrd && !chkAllOrders.Checked) continue;
+
+						bool offset = false;
+						for (int k = 0; k < 8; k++)
 						{
-							int ord = region * 4 + oInd + 1;
-							if (ord != currOrd && !chkAllOrders.Checked) continue;
-
-							bool ordIsCurr = (ord == currOrd && chkAllOrders.Checked);
-
 							if (k == 0 && _mapData[i].WPs[18][region].Enabled)
 							{
 								// only trigger the offset in the first order in a new region or the first return order in the starting region
@@ -2122,57 +2123,67 @@ namespace Idmr.Yogeme
 								}
 							}
 
-							if (chkWP[k + 4].Checked && _mapData[i].WPs[ord][k].Enabled)
-							{
-								var ordPoint = getMapPoint(_mapData[i].WPs[ord][k]);
-								pointing = offset && k == 0;
-								if (pointing) ordPoint = getMapPoint(_mapData[i].WPs[18][region]);
-								g3.DrawEllipse(pn, ordPoint.X - 1, ordPoint.Y - 1, 3, 3);
-								if (chkTags.Checked && _mapData[i].View == Visibility.Show)
-									g3.DrawString(_mapData[i].Name + " " + (pointing ? "Aim" : chkWP[k + 4].Text), DefaultFont, sbTag, ordPoint.X + 4, ordPoint.Y + 4);
-								if (chkTrace.Checked && !(chkTraceHideFade.Checked && _mapData[i].View == Visibility.Fade) && !(chkTraceSelected.Checked && !isMapObjectSelected(i)))
-								{
-									var baseWp = _mapData[i].WPs[0][0];
-									if (_mapData[i].WPs[17][region].Enabled && ((Platform.Xwa.FlightGroup.XwaWaypoint)_mapData[i].WPs[0][0]).Region != region)
-										baseWp = _mapData[i].WPs[17][region];
-									if (k == 0 && (!chkWP[0].Checked || isVisibleInRegion(i, 0) == WaypointVisibility.Absent)) continue;
-									else if (k > 0)
-									{
-										if (offset && k == 1) baseWp = _mapData[i].WPs[17][region];   // trace WP2 back to hyper exit
-										else
-										{
-											if (!chkWP[k + 3].Checked) continue;
+							if (!chkWP[k + 4].Checked || !_mapData[i].WPs[ord][k].Enabled) continue;
 
-											baseWp = _mapData[i].WPs[ord][k - 1];
-										}
-									}
-									var basePoint = getMapPoint(baseWp);
-									if (pointing) g3.DrawLine(pnDashTrace, basePoint.X, basePoint.Y, ordPoint.X, ordPoint.Y);
-									else
+							var ordPoint = getMapPoint(_mapData[i].WPs[ord][k]);
+							bool pointing = offset && k == 0;
+							if (pointing) ordPoint = getMapPoint(_mapData[i].WPs[18][region]);
+							g3.DrawEllipse(pn, ordPoint.X - 1, ordPoint.Y - 1, 3, 3);
+							if (chkTags.Checked && _mapData[i].View == Visibility.Show)
+								g3.DrawString(_mapData[i].Name + " " + (pointing ? "Aim" : chkWP[k + 4].Text), DefaultFont, sbTag, ordPoint.X + 4, ordPoint.Y + 4);
+							if (!chkTrace.Checked || chkTraceHideFade.Checked && _mapData[i].View == Visibility.Fade || chkTraceSelected.Checked && !isMapObjectSelected(i))
+								continue;
+							
+							var baseWp = _mapData[i].WPs[0][0];
+							if (_mapData[i].WPs[17][region].Enabled && ((Platform.Xwa.FlightGroup.XwaWaypoint)_mapData[i].WPs[0][0]).Region != region)
+								baseWp = _mapData[i].WPs[17][region];
+							if (k == 0 && (!chkWP[0].Checked || isVisibleInRegion(i, 0) == WaypointVisibility.Absent)) continue;
+							else if (k > 0)
+							{
+								if (offset && k == 1) baseWp = _mapData[i].WPs[17][region];   // trace WP2 back to hyper exit
+								else
+								{
+									if (!chkWP[k + 3].Checked) continue;
+
+									baseWp = _mapData[i].WPs[ord][k - 1];
+								}
+							}
+							else if (k == 0 && oInd > 0)
+							{
+								// trace to last WP of previous order
+								for (int wp = 1; wp < 8; wp++)
+									if (!_mapData[i].WPs[ord - 1][wp].Enabled)
 									{
-										if (chkAllOrders.Checked)
-										{
-											if (oInd == 0) pnTrace.Color = (ord == currOrd) ? Color.White : Color.DimGray;
-											else if (oInd == 1) pnTrace.Color = (ord == currOrd) ? Color.Fuchsia : Color.Purple;
-											else if (oInd == 2) pnTrace.Color = (ord == currOrd) ? Color.Lime : Color.DarkGreen;
-											else pnTrace.Color = (ord == currOrd) ? Color.Cyan : Color.DarkCyan;
-										}
-										g3.DrawLine(pnTrace, basePoint.X, basePoint.Y, ordPoint.X, ordPoint.Y);
+										baseWp = _mapData[i].WPs[ord - 1][wp - 1];
+										break;
 									}
-									if (_mapData[i].View == Visibility.Show && !pointing && ord == currOrd)
-									{
-										int offy = chkTags.Checked ? 14 : 0; //To render it below the FG tag
-										if (chkDistance.Checked)
-										{
-											g3.DrawString(getDistanceString(_mapData[i].WPs[ord][k], baseWp), DefaultFont, sbTag, ordPoint.X + 4, ordPoint.Y + 4 + offy);
-											offy += 14;
-										}
-										if (chkTime.Checked)
-										{
-											g3.DrawString(getTimeString(_mapData[i].FlightGroup, (int)numOrder.Value - 1, _mapData[i].WPs[ord][k], baseWp, seconds, out int legSeconds), DefaultFont, sbTag, ordPoint.X + 4, ordPoint.Y + 4 + offy);
-											if (chkCumulative.Checked) seconds += legSeconds;
-										}
-									}
+								if (_mapData[i].WPs[ord - 1][7].Enabled) baseWp = _mapData[i].WPs[ord - 1][7];
+							}
+							var basePoint = getMapPoint(baseWp);
+							if (pointing) g3.DrawLine(pnDashTrace, basePoint.X, basePoint.Y, ordPoint.X, ordPoint.Y);
+							else
+							{
+								if (chkAllOrders.Checked)
+								{
+									if (oInd == 0) pnTrace.Color = (ord == currOrd) ? Color.White : Color.DimGray;
+									else if (oInd == 1) pnTrace.Color = (ord == currOrd) ? Color.Fuchsia : Color.Purple;
+									else if (oInd == 2) pnTrace.Color = (ord == currOrd) ? Color.Lime : Color.DarkGreen;
+									else pnTrace.Color = (ord == currOrd) ? Color.Cyan : Color.DarkCyan;
+								}
+								g3.DrawLine(pnTrace, basePoint.X, basePoint.Y, ordPoint.X, ordPoint.Y);
+							}
+							if (_mapData[i].View == Visibility.Show && !pointing && ord == currOrd)
+							{
+								int offy = chkTags.Checked ? 14 : 0; //To render it below the FG tag
+								if (chkDistance.Checked)
+								{
+									g3.DrawString(getDistanceString(_mapData[i].WPs[ord][k], baseWp), DefaultFont, sbTag, ordPoint.X + 4, ordPoint.Y + 4 + offy);
+									offy += 14;
+								}
+								if (chkTime.Checked)
+								{
+									g3.DrawString(getTimeString(_mapData[i].FlightGroup, (int)numOrder.Value - 1, _mapData[i].WPs[ord][k], baseWp, seconds, out int legSeconds), DefaultFont, sbTag, ordPoint.X + 4, ordPoint.Y + 4 + offy);
+									if (chkCumulative.Checked) seconds += legSeconds;
 								}
 							}
 						}
@@ -2849,14 +2860,30 @@ namespace Idmr.Yogeme
 			{
 				found = false;
 				if (_previousCraftSelection != null) foreach (int k in _previousCraftSelection) if (i == k) { found = true; break; }
-				if (!found) setSelectionState(i, true, 0, 0);
+				if (!found)
+				{
+					if (_platform != Settings.Platform.XWA) setSelectionState(i, true, 0, 0);
+					else
+					{
+						if (((Platform.Xwa.FlightGroup.XwaWaypoint)_mapData[i].WPs[0][0]).Region != numRegion.Value - 1) setSelectionState(i, true, 17, (int)(numRegion.Value - 1));
+						else setSelectionState(i, true, 0, 0);
+					}
+				}
 			}
 			if (_previousCraftSelection != null)
 				foreach (int i in _previousCraftSelection)
 				{
 					found = false;
 					foreach (int k in lstCraft.SelectedIndices) if (i == k) { found = true; break; }
-					if (!found) setSelectionState(i, false, 0, 0);
+					if (!found)
+					{
+						if (_platform != Settings.Platform.XWA) setSelectionState(i, false, 0, 0);
+						else
+						{
+							if (((Platform.Xwa.FlightGroup.XwaWaypoint)_mapData[i].WPs[0][0]).Region != numRegion.Value - 1) setSelectionState(i, false, 17, (int)(numRegion.Value - 1));
+							else setSelectionState(i, false, 0, 0);
+						}
+					}
 				}
 			_ignoreSelectionEvents = false;
 			updateSelectionListSize();
@@ -3034,13 +3061,17 @@ namespace Idmr.Yogeme
 						WPs = new BaseFlightGroup.Waypoint[1][];
 						break;
 					case Settings.Platform.XWA:
-						WPs = new Platform.Xwa.FlightGroup.XwaWaypoint[19][];  // 0 is Starts, 1-16 are orders, 17 is HyperExits, 18 is HyperExitVectorTarget
+						WPs = new Platform.Xwa.FlightGroup.XwaWaypoint[20][];
+						// 0 is Starts, 1-16 are orders, 17 is HyperExits, 18 is HyperExitVectorTarget, 19 is HyperExitSource
+						// Source being the original WP used to derive the VectorTarget. Intended to be a back reference, otherwise not touched
 						WPs[17] = new Platform.Xwa.FlightGroup.XwaWaypoint[4];
 						WPs[18] = new Platform.Xwa.FlightGroup.XwaWaypoint[4];
+						WPs[19] = new Platform.Xwa.FlightGroup.XwaWaypoint[4];
 						for (int i = 0; i < 4; i++)
                         {
                             WPs[17][i] = new Platform.Xwa.FlightGroup.XwaWaypoint();
 							WPs[18][i] = new Platform.Xwa.FlightGroup.XwaWaypoint();
+							WPs[19][i] = new Platform.Xwa.FlightGroup.XwaWaypoint();
 						}
 						break;
 				}
@@ -3058,6 +3089,8 @@ namespace Idmr.Yogeme
 			public short Pitch;
 			public short Roll;
 			public BaseFlightGroup.Waypoint[][] WPs;
+
+			public override string ToString() => FullName;
 		}
 
 		class SelectionData

@@ -36,11 +36,15 @@ To remove YOGEME, simply delete the directory where you placed it.
 This will leave behind a single config file in AppData with your user settings.
 
 ## Latest Release
-#### v1.19, 08 Nov 2026
-- (XWA) Shiplist/Licon interface added. Drag/drop borders of individual craft outlines. Will load the set according to the current open mission [Issue [#143](https://github.com/MikeG621/YOGEME/issues/143)].
-- (XWA) Active Sequence value now shown in Goal Summary [Issue [#148](https://github.com/MikeG621/YOGEME/issues/148)].
-- (XW) Fixed a problem preventing CRFT/CPLX wireframes from loading [Issue [#142](https://github.com/MikeG621/YOGEME/issues/142)].
-- (XW) Also, fixed an issue within LfdReader.dll that resulted in bad vertex values in CPLX wireframes [Issue #142].
+#### v1.19.1, 13 Dec 2026
+- Several Map fixes, mostly dealing with XWA when regions are involved.
+  - WP selection issues, such as grabbing invisible WPs (wrong region, wrong order, etc).
+  - Fixed dragging the Hyper Aim points causing unexpected WP movement [Issue [#145](https://github.com/MikeG621/YOGEME/issues/145)].
+  - Aim and Exit WPs now labeled correctly in the selection list.
+  - Combination of Show All orders and Aim points was causing other WP1s to not be shown.
+  - Traces from Orders 2+ now start from last WP of previous order instead of the Start/Exit point.
+  - Selecting a FG from the list now selects the Exit point if applicable.
+
 ---
 
 ### Additional Information
@@ -52,6 +56,12 @@ This will leave behind a single config file in AppData with your user settings.
 - [Idmr.LfdReader](https://github.com/MikeG621/LfdReader)
 
 ### Version History
+#### v1.19, 08 Nov 2026
+- (XWA) Shiplist/Licon interface added. Drag/drop borders of individual craft outlines. Will load the set according to the current open mission [Issue [#143](https://github.com/MikeG621/YOGEME/issues/143)].
+- (XWA) Active Sequence value now shown in Goal Summary [Issue [#148](https://github.com/MikeG621/YOGEME/issues/148)].
+- (XW) Fixed a problem preventing CRFT/CPLX wireframes from loading [Issue [#142](https://github.com/MikeG621/YOGEME/issues/142)].
+- (XW) Also, fixed an issue within LfdReader.dll that resulted in bad vertex values in CPLX wireframes [Issue #142].
+
 #### v1.18.2, 21 Aug 2026
 - (XWA) Fixed the Craft IFF drop-down not loading properly when opening a mission [Issue [#147](https://github.com/MikeG621/YOGEME/issues/147)].
 - (XWA) Fixed Message VoiceID drop-down not updating with FGs are shifted up or down (via Platform.dll) [Issue [#146](https://github.com/MikeG621/YOGEME/issues/146)].
