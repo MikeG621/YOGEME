@@ -65,6 +65,7 @@ namespace Idmr.Yogeme
 			this.menuWav = new System.Windows.Forms.MenuItem();
 			this.menuMissionCraft = new System.Windows.Forms.MenuItem();
 			this.menuGlobalSummary = new System.Windows.Forms.MenuItem();
+			this.menuLicon = new System.Windows.Forms.MenuItem();
 			this.menuHelp = new System.Windows.Forms.MenuItem();
 			this.menuHelpInfo = new System.Windows.Forms.MenuItem();
 			this.menuAbout = new System.Windows.Forms.MenuItem();
@@ -248,8 +249,6 @@ namespace Idmr.Yogeme
 			this.cboGoalAmount = new System.Windows.Forms.ComboBox();
 			this.cboGoalArgument = new System.Windows.Forms.ComboBox();
 			this.cboGoalTrigger = new System.Windows.Forms.ComboBox();
-			this.label66 = new System.Windows.Forms.Label();
-			this.chkGoalEnable = new System.Windows.Forms.CheckBox();
 			this.numGoalPoints = new System.Windows.Forms.NumericUpDown();
 			this.label65 = new System.Windows.Forms.Label();
 			this.label62 = new System.Windows.Forms.Label();
@@ -268,7 +267,6 @@ namespace Idmr.Yogeme
 			this.txtGoalFail = new System.Windows.Forms.TextBox();
 			this.label63 = new System.Windows.Forms.Label();
 			this.label64 = new System.Windows.Forms.Label();
-			this.numGoalTeam = new System.Windows.Forms.NumericUpDown();
 			this.tabWP = new System.Windows.Forms.TabPage();
 			this.numWPOrder = new System.Windows.Forms.NumericUpDown();
 			this.label150 = new System.Windows.Forms.Label();
@@ -731,7 +729,8 @@ namespace Idmr.Yogeme
 			this.dataOrders = new System.Data.DataView();
 			this.dataOrders_Raw = new System.Data.DataView();
 			this.ttActiveSequence = new System.Windows.Forms.ToolTip(this.components);
-			this.menuLicon = new System.Windows.Forms.MenuItem();
+			this.label66 = new System.Windows.Forms.Label();
+			this.lstGoalTeams = new System.Windows.Forms.ListBox();
 			((System.ComponentModel.ISupportInitialize)(this.dataWaypoints)).BeginInit();
 			((System.ComponentModel.ISupportInitialize)(this.dataWaypoints_Raw)).BeginInit();
 			this.tabMain.SuspendLayout();
@@ -771,7 +770,6 @@ namespace Idmr.Yogeme
 			((System.ComponentModel.ISupportInitialize)(this.numGoalActSeq)).BeginInit();
 			((System.ComponentModel.ISupportInitialize)(this.numGoalPoints)).BeginInit();
 			this.groupBox16.SuspendLayout();
-			((System.ComponentModel.ISupportInitialize)(this.numGoalTeam)).BeginInit();
 			this.tabWP.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)(this.numWPOrder)).BeginInit();
 			((System.ComponentModel.ISupportInitialize)(this.numWPOrderRegion)).BeginInit();
@@ -1193,6 +1191,12 @@ namespace Idmr.Yogeme
 			this.menuGlobalSummary.Index = 13;
 			this.menuGlobalSummary.Text = "GG and G&U Summary";
 			this.menuGlobalSummary.Click += new System.EventHandler(this.menuGlobalSummary_Click);
+			// 
+			// menuLicon
+			// 
+			this.menuLicon.Index = 14;
+			this.menuLicon.Text = "L&ICON/Shiplist Editor";
+			this.menuLicon.Click += new System.EventHandler(this.menuLicon_Click);
 			// 
 			// menuHelp
 			// 
@@ -2945,13 +2949,13 @@ namespace Idmr.Yogeme
 			// 
 			// tabGoals
 			// 
+			this.tabGoals.Controls.Add(this.label66);
+			this.tabGoals.Controls.Add(this.lstGoalTeams);
 			this.tabGoals.Controls.Add(this.lblGoalTimeLimitNote);
 			this.tabGoals.Controls.Add(this.lblGoalTimeLimitSec);
 			this.tabGoals.Controls.Add(this.lblGoalTimeLimit);
 			this.tabGoals.Controls.Add(this.numGoalTimeLimit);
 			this.tabGoals.Controls.Add(this.grpGoal);
-			this.tabGoals.Controls.Add(this.label66);
-			this.tabGoals.Controls.Add(this.chkGoalEnable);
 			this.tabGoals.Controls.Add(this.numGoalPoints);
 			this.tabGoals.Controls.Add(this.label65);
 			this.tabGoals.Controls.Add(this.label62);
@@ -2962,7 +2966,6 @@ namespace Idmr.Yogeme
 			this.tabGoals.Controls.Add(this.txtGoalFail);
 			this.tabGoals.Controls.Add(this.label63);
 			this.tabGoals.Controls.Add(this.label64);
-			this.tabGoals.Controls.Add(this.numGoalTeam);
 			this.tabGoals.Location = new System.Drawing.Point(4, 22);
 			this.tabGoals.Name = "tabGoals";
 			this.tabGoals.Size = new System.Drawing.Size(544, 490);
@@ -3098,26 +3101,6 @@ namespace Idmr.Yogeme
 			this.cboGoalTrigger.TabIndex = 12;
 			this.cboGoalTrigger.SelectedIndexChanged += new System.EventHandler(this.cboGoalTrigger_SelectedIndexChanged);
 			// 
-			// label66
-			// 
-			this.label66.AutoSize = true;
-			this.label66.Location = new System.Drawing.Point(359, 294);
-			this.label66.Name = "label66";
-			this.label66.Size = new System.Drawing.Size(111, 13);
-			this.label66.TabIndex = 47;
-			this.label66.Text = "Goal Applies to Team:";
-			// 
-			// chkGoalEnable
-			// 
-			this.chkGoalEnable.AutoSize = true;
-			this.chkGoalEnable.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
-			this.chkGoalEnable.Location = new System.Drawing.Point(379, 316);
-			this.chkGoalEnable.Name = "chkGoalEnable";
-			this.chkGoalEnable.Size = new System.Drawing.Size(119, 17);
-			this.chkGoalEnable.TabIndex = 17;
-			this.chkGoalEnable.Text = "Enabled for Team 1";
-			this.chkGoalEnable.CheckedChanged += new System.EventHandler(this.chkGoalEnable_CheckedChanged);
-			// 
 			// numGoalPoints
 			// 
 			this.numGoalPoints.Increment = new decimal(new int[] {
@@ -3125,7 +3108,7 @@ namespace Idmr.Yogeme
             0,
             0,
             0});
-			this.numGoalPoints.Location = new System.Drawing.Point(462, 264);
+			this.numGoalPoints.Location = new System.Drawing.Point(310, 313);
 			this.numGoalPoints.Maximum = new decimal(new int[] {
             3175,
             0,
@@ -3143,7 +3126,7 @@ namespace Idmr.Yogeme
 			// label65
 			// 
 			this.label65.AutoSize = true;
-			this.label65.Location = new System.Drawing.Point(417, 266);
+			this.label65.Location = new System.Drawing.Point(310, 297);
 			this.label65.Name = "label65";
 			this.label65.Size = new System.Drawing.Size(39, 13);
 			this.label65.TabIndex = 44;
@@ -3315,29 +3298,6 @@ namespace Idmr.Yogeme
 			this.label64.TabIndex = 43;
 			this.label64.Text = "Goal Failed";
 			this.label64.TextAlign = System.Drawing.ContentAlignment.BottomRight;
-			// 
-			// numGoalTeam
-			// 
-			this.numGoalTeam.Location = new System.Drawing.Point(476, 290);
-			this.numGoalTeam.Maximum = new decimal(new int[] {
-            8,
-            0,
-            0,
-            0});
-			this.numGoalTeam.Minimum = new decimal(new int[] {
-            1,
-            0,
-            0,
-            0});
-			this.numGoalTeam.Name = "numGoalTeam";
-			this.numGoalTeam.Size = new System.Drawing.Size(42, 20);
-			this.numGoalTeam.TabIndex = 16;
-			this.numGoalTeam.Value = new decimal(new int[] {
-            1,
-            0,
-            0,
-            0});
-			this.numGoalTeam.ValueChanged += new System.EventHandler(this.numGoalTeam_ValueChanged);
 			// 
 			// tabWP
 			// 
@@ -8429,11 +8389,26 @@ namespace Idmr.Yogeme
 			// 
 			this.ttActiveSequence.ToolTipTitle = "Active Sequence";
 			// 
-			// menuLicon
+			// label66
 			// 
-			this.menuLicon.Index = 14;
-			this.menuLicon.Text = "L&ICON/Shiplist Editor";
-			this.menuLicon.Click += new System.EventHandler(this.menuLicon_Click);
+			this.label66.AutoSize = true;
+			this.label66.Location = new System.Drawing.Point(329, 264);
+			this.label66.Name = "label66";
+			this.label66.Size = new System.Drawing.Size(58, 13);
+			this.label66.TabIndex = 54;
+			this.label66.Text = "Enable for:";
+			this.label66.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+			// 
+			// lstGoalTeams
+			// 
+			this.lstGoalTeams.ColumnWidth = 65;
+			this.lstGoalTeams.Location = new System.Drawing.Point(393, 264);
+			this.lstGoalTeams.MultiColumn = true;
+			this.lstGoalTeams.Name = "lstGoalTeams";
+			this.lstGoalTeams.SelectionMode = System.Windows.Forms.SelectionMode.MultiSimple;
+			this.lstGoalTeams.Size = new System.Drawing.Size(135, 69);
+			this.lstGoalTeams.TabIndex = 53;
+			this.lstGoalTeams.SelectedIndexChanged += new System.EventHandler(this.lstGoalTeams_SelectedIndexChanged);
 			// 
 			// XwaForm
 			// 
@@ -8503,7 +8478,6 @@ namespace Idmr.Yogeme
 			((System.ComponentModel.ISupportInitialize)(this.numGoalActSeq)).EndInit();
 			((System.ComponentModel.ISupportInitialize)(this.numGoalPoints)).EndInit();
 			this.groupBox16.ResumeLayout(false);
-			((System.ComponentModel.ISupportInitialize)(this.numGoalTeam)).EndInit();
 			this.tabWP.ResumeLayout(false);
 			this.tabWP.PerformLayout();
 			((System.ComponentModel.ISupportInitialize)(this.numWPOrder)).EndInit();
@@ -8821,8 +8795,6 @@ namespace Idmr.Yogeme
 		private ComboBox cboGoalAmount;
 		private ComboBox cboGoalArgument;
 		private ComboBox cboGoalTrigger;
-		private Label label66;
-		private CheckBox chkGoalEnable;
 		private NumericUpDown numGoalPoints;
 		private Label label65;
 		private Label label62;
@@ -8841,7 +8813,6 @@ namespace Idmr.Yogeme
 		private TextBox txtGoalFail;
 		private Label label63;
 		private Label label64;
-		private NumericUpDown numGoalTeam;
 		private TabPage tabWP;
 		private Label label76;
 		private NumericUpDown numRoll;
@@ -9350,5 +9321,7 @@ namespace Idmr.Yogeme
 		private Label lblPMCDelay;
 		private Label lblOVar3Note;
 		private MenuItem menuLicon;
+		private Label label66;
+		private ListBox lstGoalTeams;
 	}
 }

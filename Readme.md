@@ -36,6 +36,9 @@ To remove YOGEME, simply delete the directory where you placed it.
 This will leave behind a single config file in AppData with your user settings.
 
 ## Latest Release
+#### WIP
+- (XWA) FlightGroup goals couldn't select Teams 9 and 10. Redid UI to match XvT's appearance so the state of all teams were visible at once. [Issue [#149](https://github.com/MikeG621/YOGEME/issues/149)].
+
 #### v1.19.1, 13 Dec 2026
 - Several Map fixes, mostly dealing with XWA when regions are involved.
   - WP selection issues, such as grabbing invisible WPs (wrong region, wrong order, etc).

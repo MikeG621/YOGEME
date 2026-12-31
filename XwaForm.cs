@@ -3,9 +3,10 @@
  * Copyright (C) 2007-2026 Michael Gaisser (mjgaisser@gmail.com)
  * Licensed under the MPL v2.0 or later
  * 
- * VERSION: 1.19
+ * VERSION: 1.19+
  *
  * CHANGELOG
+ * [FIX] FG Goals couldn't select teams 9 and 10, redid as multi-select lst
  * v1.19, 261108
  * [UPD #148] Active Sequence now displays in Goal Summary
  * [NEW] Xwa Licon
@@ -1099,6 +1100,7 @@ namespace Idmr.Yogeme
 				lblGoal[i].MouseUp += new MouseEventHandler(lblGoalArr_MouseUp);
 				lblGoal[i].Tag = i;
 			}
+			lstGoalTeams.Items.AddRange(_mission.Teams.GetList());
 			parameterRefresh(cboGoalPara);
 			#endregion
 			#region Options
@@ -3927,7 +3929,7 @@ namespace Idmr.Yogeme
 			cboGoalTrigger.SelectedIndex = _activeFGGoal.Condition;
 			cboGoalAmount.SelectedIndex = _activeFGGoal.Amount;
 			numGoalPoints.Value = _activeFGGoal.Points;
-			chkGoalEnable.Checked = _activeFGGoal.GetEnabledForTeam(_activeFGGoalTeamIndex);
+			for (int i = 0; i < 10; i++) lstGoalTeams.SetSelected(i, _activeFGGoal.GetEnabledForTeam(i));
 			Common.SafeSetCBO(cboGoalPara, _activeFGGoal.Parameter, false);
 			numGoalTimeLimit.Value = _activeFGGoal.Parameter;
 			numGoalActSeq.Value = _activeFGGoal.ActiveSequence;
@@ -3939,33 +3941,22 @@ namespace Idmr.Yogeme
 		void lblGoalArr_DoubleClick(object sender, EventArgs e) => menuPaste_Click("Goal", new EventArgs());
 		void lblGoalArr_MouseUp(object sender, MouseEventArgs e) { if (e.Button == MouseButtons.Right) menuCopy_Click("Goal", new EventArgs()); }
 
-		void chkGoalEnable_CheckedChanged(object sender, EventArgs e)
-		{
-			if (ActiveControl != chkGoalEnable && ActiveControl != cboGoalTrigger) return;
-
-			foreach (FlightGroup fg in getSelectedFlightgroups())
-				fg.Goals[_activeFGGoalIndex].SetEnabledForTeam(_activeFGGoalTeamIndex, Common.Update(this, fg.Goals[_activeFGGoalIndex].GetEnabledForTeam(_activeFGGoalTeamIndex), chkGoalEnable.Checked));
-		}
-
 		void cboGoalPara_SelectedIndexChanged(object sender, EventArgs e) => updateFGGoalParam();
 		void cboGoalTrigger_SelectedIndexChanged(object sender, EventArgs e)
 		{
 			comboProxCheck(cboGoalTrigger.SelectedIndex, cboGoalAmount);
 			updateFGGoalParam();
-			if (!_loading) chkGoalEnable.Checked = cboGoalTrigger.SelectedIndex != 10;
 		}
-		void numGoalTeam_ValueChanged(object sender, EventArgs e)
-		{
-			if (ActiveControl != numGoalTeam) return;
-			
-			foreach (FlightGroup fg in getSelectedFlightgroups())
-				fg.Goals[_activeFGGoalIndex].SetEnabledForTeam(_activeFGGoalTeamIndex, Common.Update(this, fg.Goals[_activeFGGoalIndex].GetEnabledForTeam(_activeFGGoalTeamIndex), chkGoalEnable.Checked));
 
-			_activeFGGoalTeamIndex = (byte)(numGoalTeam.Value - 1);
-			int cond = _activeFGGoal.Condition;
-			bool status = (cond != (int)Mission.Trigger.ConditionList.True && cond != (int)Mission.Trigger.ConditionList.False);
-			chkGoalEnable.Checked = status && _activeFGGoal.GetEnabledForTeam(_activeFGGoalTeamIndex);
+		void lstGoalTeams_SelectedIndexChanged(object sender, EventArgs e)
+		{
+			if (ActiveControl != lstGoalTeams || _loading) return;
+
+			foreach (FlightGroup fg in getSelectedFlightgroups())
+				for (int i = 0; i < lstGoalTeams.Items.Count; i++) fg.Goals[_activeFGGoalIndex].SetEnabledForTeam(i, lstGoalTeams.GetSelected(i));
+			Common.MarkDirty(this, true);
 		}
+
 		void numGoalTimeLimit_ValueChanged(object sender, EventArgs e) => updateFGGoalParam();
 		#endregion
 		#region Waypoints
@@ -4732,6 +4723,8 @@ namespace Idmr.Yogeme
 
 			if (_activeTeamIndex >= 0 && _activeTeamIndex < 8)       //8 teams in the Radio list beginning at index[1]
 				cboRadio.Items[1 + _activeTeamIndex] = teamName;
+
+			lstGoalTeams.Items[_activeTeamIndex] = teamName;
 		}
 
 		void lblTeamArr_Click(object sender, EventArgs e)
@@ -4975,5 +4968,7 @@ namespace Idmr.Yogeme
 			_mission.MissionNotes = Common.Update(this, _mission.MissionNotes, txtNotes.Text);
 		}
 		#endregion
+
+		
 	}
 }
