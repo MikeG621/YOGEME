@@ -1,6 +1,6 @@
 /*
  * YOGEME.exe, All-in-one Mission Editor for the X-wing series, XW through XWA
- * Copyright (C) 2007-2026 Michael Gaisser (mjgaisser@gmail.com)
+ * Copyright (C) 2007-2027 Michael Gaisser (mjgaisser@gmail.com)
  * Licensed under the MPL v2.0 or later
  */
 
@@ -16,12 +16,12 @@ using System.Reflection;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Imperial Department of Military Research")]
 [assembly: AssemblyProduct("YOGEME")]
-[assembly: AssemblyCopyright("Copyright © Michael Gaisser 2007-2026")]
+[assembly: AssemblyCopyright("Copyright © Michael Gaisser 2007-2027")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]		
 
-[assembly: AssemblyVersion("1.19.1.*")]
-[assembly: AssemblyInformationalVersion("1.19.1 final")]
+[assembly: AssemblyVersion("1.19.2.*")]
+[assembly: AssemblyInformationalVersion("1.19.2 final")]
 
 [assembly: AssemblyDelaySign(false)]
 [assembly: AssemblyKeyFile("")]

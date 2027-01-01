@@ -36,17 +36,9 @@ To remove YOGEME, simply delete the directory where you placed it.
 This will leave behind a single config file in AppData with your user settings.
 
 ## Latest Release
-#### WIP
+#### v1.19.2, 1 Jan 2027
 - (XWA) FlightGroup goals couldn't select Teams 9 and 10. Redid UI to match XvT's appearance so the state of all teams were visible at once. [Issue [#149](https://github.com/MikeG621/YOGEME/issues/149)].
-
-#### v1.19.1, 13 Dec 2026
-- Several Map fixes, mostly dealing with XWA when regions are involved.
-  - WP selection issues, such as grabbing invisible WPs (wrong region, wrong order, etc).
-  - Fixed dragging the Hyper Aim points causing unexpected WP movement [Issue [#145](https://github.com/MikeG621/YOGEME/issues/145)].
-  - Aim and Exit WPs now labeled correctly in the selection list.
-  - Combination of Show All orders and Aim points was causing other WP1s to not be shown.
-  - Traces from Orders 2+ now start from last WP of previous order instead of the Start/Exit point.
-  - Selecting a FG from the list now selects the Exit point if applicable.
+- (XWA) Goal summary dialog now has a checkbox to toggle sorting by Active Sequence. Note that only individual goal points will be shown. [Issue [#148](https://github.com/MikeG621/YOGEME/issues/148)]
 
 ---
 
@@ -59,6 +51,15 @@ This will leave behind a single config file in AppData with your user settings.
 - [Idmr.LfdReader](https://github.com/MikeG621/LfdReader)
 
 ### Version History
+#### v1.19.1, 13 Dec 2026
+- Several Map fixes, mostly dealing with XWA when regions are involved.
+  - WP selection issues, such as grabbing invisible WPs (wrong region, wrong order, etc).
+  - Fixed dragging the Hyper Aim points causing unexpected WP movement [Issue [#145](https://github.com/MikeG621/YOGEME/issues/145)].
+  - Aim and Exit WPs now labeled correctly in the selection list.
+  - Combination of Show All orders and Aim points was causing other WP1s to not be shown.
+  - Traces from Orders 2+ now start from last WP of previous order instead of the Start/Exit point.
+  - Selecting a FG from the list now selects the Exit point if applicable.
+  - 
 #### v1.19, 08 Nov 2026
 - (XWA) Shiplist/Licon interface added. Drag/drop borders of individual craft outlines. Will load the set according to the current open mission [Issue [#143](https://github.com/MikeG621/YOGEME/issues/143)].
 - (XWA) Active Sequence value now shown in Goal Summary [Issue [#148](https://github.com/MikeG621/YOGEME/issues/148)].

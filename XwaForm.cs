@@ -1,11 +1,13 @@
 /*
  * YOGEME.exe, All-in-one Mission Editor for the X-wing series, XW through XWA
- * Copyright (C) 2007-2026 Michael Gaisser (mjgaisser@gmail.com)
+ * Copyright (C) 2007-2027 Michael Gaisser (mjgaisser@gmail.com)
  * Licensed under the MPL v2.0 or later
  * 
- * VERSION: 1.19+
+ * VERSION: 1.19.2
  *
  * CHANGELOG
+ * v1.19.2, 270101
+ * [UPD] indented AND/OR and total points for global goal summary
  * [FIX] FG Goals couldn't select teams 9 and 10, redid as multi-select lst
  * v1.19, 261108
  * [UPD #148] Active Sequence now displays in Goal Summary
@@ -292,7 +294,6 @@ namespace Idmr.Yogeme
 		byte _activeTeamIndex = 0;
 		byte _activeArrDepTriggerIndex = 0;
 		byte _activeFGGoalIndex = 0;
-		byte _activeFGGoalTeamIndex = 0;
 		byte _activeOrderIndex = 0;
 		byte _activeOptionCraftIndex = 0;
 		byte _activeSkipTriggerIndex = 0;
@@ -1849,7 +1850,7 @@ namespace Idmr.Yogeme
 		void menuER_Click(object sender, EventArgs e) => Common.LaunchER();
 		void menuExit_Click(object sender, EventArgs e) => Close();
 		void menuGlobalSummary_Click(object sender, EventArgs e) => new GlobalSummaryDialog(_mission.FlightGroups).Show();
-		void menuGoalSummary_Click(object sender, EventArgs e) => new GoalSummaryDialog(generateGoalSummary()).Show();
+		void menuGoalSummary_Click(object sender, EventArgs e) => new GoalSummaryDialog(generateGoalSummary(), true).Show();
 		void menuLibrary_Click(object sender, EventArgs e)
 		{
 			_fLibrary?.Close();
@@ -2588,8 +2589,7 @@ namespace Idmr.Yogeme
 				{
 					if (goal.Condition == 0 || goal.Condition == 10) continue;
 
-					string c = Strings.CraftAbbrv[fg.CraftType] + " " + fg.Name;
-					string n = goal.ToString().Replace("Flight Group", c);
+					string n = goal.ToString().Replace("Flight Group", fg.ToString());
 					int category = (goal.Argument <= 1) ? 0 : 2;  //0 = primary, 1 = prevent, 2 = bonus
 					if (goal.ActiveSequence != 0) n = $"#{goal.ActiveSequence}: {n}";
 					for (int t = 0; t < 10; t++) if (goal.GetEnabledForTeam(t)) goalList[t * 6 + category].Add(n);
@@ -2614,7 +2614,7 @@ namespace Idmr.Yogeme
 					global += $" ({goal.GetPointsPerTrigger(0)} points)";
 					if (goal.Triggers[1].Condition != 0 && goal.Triggers[1].Condition != 10)
 					{
-						global += $"\r\n-{(goal.T1AndOrT2 ? "OR" : "AND")}-\r\n";
+						global += $"\r\n  -{(goal.T1AndOrT2 ? "OR" : "AND")}-\r\n  ";
 						labelRefresh(goal.Triggers[1], dummy);
 						global += dummy.Text;
 						if (i == 0) points += goal.GetPointsPerTrigger(1);
@@ -2622,7 +2622,7 @@ namespace Idmr.Yogeme
 					}
 					if (goal.Triggers[2].Condition != 0 && goal.Triggers[2].Condition != 10)
 					{
-						global += $"\r\n-{(goal.T12AndOrT34 ? "OR" : "AND")}-\r\n";
+						global += $"\r\n  -{(goal.T12AndOrT34 ? "OR" : "AND")}-\r\n  ";
 						labelRefresh(goal.Triggers[2], dummy);
 						global += dummy.Text;
 						if (i == 0) points += goal.GetPointsPerTrigger(2);
@@ -2630,14 +2630,14 @@ namespace Idmr.Yogeme
 					}
 					if (goal.Triggers[3].Condition != 0 && goal.Triggers[3].Condition != 10)
 					{
-						global += $"\r\n-{(goal.T3AndOrT4 ? "OR" : "AND")}-\r\n";
+						global += $"\r\n  -{(goal.T3AndOrT4 ? "OR" : "AND")}-\r\n  ";
 						labelRefresh(goal.Triggers[3], dummy);
 						global += dummy.Text;
 						if (i == 0) points += goal.GetPointsPerTrigger(3);
 						global += $" ({goal.GetPointsPerTrigger(3)} points)";
 					}
 					if (i == 0) points += goal.Points;
-					global += $"\r\n({goal.Points} goal points)";
+					global += $"\r\n  ({goal.Points} goal points)";
 					if (goal.ActiveSequence != 0) global = $"#{goal.ActiveSequence}: {global}";
 					goalList[i * 6 + 3 + j].Add(global);
 				}
@@ -4968,7 +4968,5 @@ namespace Idmr.Yogeme
 			_mission.MissionNotes = Common.Update(this, _mission.MissionNotes, txtNotes.Text);
 		}
 		#endregion
-
-		
 	}
 }
